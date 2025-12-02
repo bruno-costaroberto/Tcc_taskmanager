@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <title>TaskManager - Calendário de Tarefas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    body{background:#050816;color:#e5e7eb;line-height:1.5}
+    a{text-decoration:none;color:inherit}
+    .container{max-width:1080px;margin:0 auto;padding:0 16px}
+    header{padding:16px 0;border-bottom:1px solid rgba(148,163,184,0.3);background:#020617}
+    .nav{display:flex;align-items:center;justify-content:space-between}
+    .logo{font-weight:700;font-size:1.2rem;color:#38bdf8}
+    .btn{border:none;border-radius:999px;padding:8px 16px;font-size:.9rem;cursor:pointer}
+    .btn-primary{background:linear-gradient(135deg,#22c55e,#16a34a);color:#020617;font-weight:600}
+    .btn-danger{background:#ef4444;color:#f9fafb}
+    main{padding:24px 16px}
+    h1{font-size:1.8rem;margin-bottom:8px}
+    p.lead{color:#9ca3af;font-size:.95rem;margin-bottom:20px;max-width:640px}
+    .layout{display:grid;grid-template-columns:2fr 3fr;gap:24px;margin-top:16px}
+    .card{background:#020617;border-radius:16px;padding:16px;border:1px solid rgba(55,65,81,0.9)}
+    .card h2{font-size:1.1rem;margin-bottom:8px}
+    .card small{color:#9ca3af;font-size:.8rem}
+    label{font-size:.85rem;color:#cbd5f5;display:block;margin-bottom:4px}
+    input,textarea,select{width:100%;border-radius:10px;border:1px solid rgba(75,85,99,0.9);padding:8px 10px;font-size:.9rem;background:#020617;color:#e5e7eb}
+    textarea{min-height:70px;resize:vertical}
+    .form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .form-group{margin-bottom:10px}
+    .tasks-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .tasks-header span{font-size:.8rem;color:#9ca3af}
+    .task-list{list-style:none;max-height:360px;overflow-y:auto;padding-right:4px}
+    .task-item{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:8px 10px;margin-bottom:6px;border-radius:10px;background:#020617;border:1px solid rgba(55,65,81,0.9)}
+    .task-main{display:flex;gap:8px;flex:1}
+    .task-main input[type="checkbox"]{margin-top:3px}
+    .task-texts{flex:1}
+    .task-title{font-size:.9rem;font-weight:500}
+    .task-desc{font-size:.8rem;color:#9ca3af;margin-top:2px}
+    .task-meta{font-size:.75rem;color:#6b7280;margin-top:4px}
+    .task-actions{display:flex;flex-direction:column;gap:4px}
+    .badge{display:inline-flex;align-items:center;justify-content:center;padding:2px 8px;border-radius:999px;font-size:.7rem}
+    .badge-date{background:rgba(56,189,248,0.15);color:#7dd3fc}
+    .badge-priority{background:rgba(248,250,252,0.08)}
+    .done .task-title{text-decoration:line-through;color:#6b7280}
+    .done .task-desc{text-decoration:line-through;color:#4b5563}
+    footer{margin-top:32px;padding:16px 0;border-top:1px solid rgba(30,64,175,0.7);font-size:.8rem;color:#6b7280}
+    footer strong{color:#e5e7eb}
+    @media(max-width:800px){.layout{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="logo">TaskManager</div>
+      <button class="btn btn-primary" type="button">Versão Demo</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <h1>Calendário de Tarefas</h1>
+      <p class="lead">
+        Organize suas tarefas por data, prioridade e descrição. Escolha um dia no calendário,
+        cadastre suas atividades e marque como concluídas quando terminar.
+      </p>
+    </section>
+
+    <section class="layout">
+      <!-- FORMULÁRIO / CALENDÁRIO -->
+      <div class="card">
+        <h2>Nova tarefa</h2>
+        <small>Selecione a data, defina a prioridade e descreva o que precisa ser feito.</small>
+        <form id="task-form" style="margin-top:12px;">
+          <div class="form-group">
+            <label for="task-date">Data</label>
+            <input type="date" id="task-date" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="task-title">Título</label>
+              <input type="text" id="task-title" placeholder="Ex.: Revisar capítulo do TCC" required />
+            </div>
+            <div class="form-group">
+              <label for="task-priority">Prioridade</label>
+              <select id="task-priority">
+                <option value="baixa">Baixa</option>
+                <option value="media" selected>Média</option>
+                <option value="alta">Alta</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="task-desc">Descrição (opcional)</label>
+            <textarea id="task-desc" placeholder="Detalhes, links, lembretes..."></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit" style="width:100%;margin-top:4px;">
+            Adicionar tarefa
+          </button>
+        </form>
+      </div>
+
+      <!-- LISTA DE TAREFAS -->
+      <div class="card">
+        <div class="tasks-header">
+          <div>
+            <h2>Tarefas organizadas</h2>
+            <span id="selected-day-label">Selecione uma data para ver as tarefas.</span>
+          </div>
+          <button class="btn btn-danger" id="clear-day" type="button">
+            Limpar dia
+          </button>
+        </div>
+        <ul id="task-list" class="task-list">
+          <!-- tarefas aparecem aqui -->
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>
+        <strong>TaskManager</strong> • Sistema de Gerenciamento de Tarefas •
+        Projeto TCC – ETEC de Hortolândia – Bruno Costa Roberto, 1 DSA.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // chave de armazenamento
+    const STORAGE_KEY = 'taskmanager_tasks_v1';
+
+    // elementos
+    const taskForm = document.getElementById('task-form');
+    const taskDate = document.getElementById('task-date');
+    const taskTitle = document.getElementById('task-title');
+    const taskPriority = document.getElementById('task-priority');
+    const taskDesc = document.getElementById('task-desc');
+    const taskList = document.getElementById('task-list');
+    const selectedDayLabel = document.getElementById('selected-day-label');
+    const clearDayBtn = document.getElementById('clear-day');
+
+    // estado em memória
+    let tasks = loadTasks();
+    let selectedDate = null;
+
+    // define data de hoje no calendário
+    const today = new Date().toISOString().split('T')[0];
+    taskDate.value = today;
+    selectedDate = today;
+    updateSelectedDayLabel();
+    renderTasks();
+
+    // carregar do localStorage
+    function loadTasks() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : [];
+      } catch (e) {
+        console.error('Erro ao carregar tarefas', e);
+        return [];
+      }
+    }
+
+    // salvar no localStorage
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    // atualizar label do dia
+    function updateSelectedDayLabel() {
+      if (!selectedDate) {
+        selectedDayLabel.textContent = 'Selecione uma data para ver as tarefas.';
+        return;
+      }
+      const [year, month, day] = selectedDate.split('-');
+      selectedDayLabel.textContent = `Tarefas do dia ${day}/${month}/${year}`;
+    }
+
+    // renderizar lista
+    function renderTasks() {
+      taskList.innerHTML = '';
+      if (!selectedDate) return;
+
+      const dayTasks = tasks.filter(t => t.date === selectedDate);
+
+      if (dayTasks.length === 0) {
+        const li = document.createElement('li');
+        li.style.fontSize = '.85rem';
+        li.style.color = '#9ca3af';
+        li.textContent = 'Nenhuma tarefa cadastrada para este dia.';
+        taskList.appendChild(li);
+        return;
+      }
+
+      dayTasks.sort((a, b) => {
+        const priorityOrder = { alta: 0, media: 1, baixa: 2 };
+        return priorityOrder[a.priority] - priorityOrder[b.priority];
+      });
+
+      dayTasks.forEach(task => {
+        const li = document.createElement('li');
+        li.className = 'task-item' + (task.done ? ' done' : '');
+        li.dataset.id = task.id;
+
+        const main = document.createElement('div');
+        main.className = 'task-main';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = task.done;
+
+        const texts = document.createElement('div');
+        texts.className = 'task-texts';
+
+        const title = document.createElement('div');
+        title.className = 'task-title';
+        title.textContent = task.title;
+
+        const desc = document.createElement('div');
+        desc.className = 'task-desc';
+        desc.textContent = task.desc || '';
+        if (!task.desc) desc.style.display = 'none';
+
+        const meta = document.createElement('div');
+        meta.className = 'task-meta';
+        const priorityText =
+          task.priority === 'alta'
+            ? 'Prioridade alta'
+            : task.priority === 'media'
+            ? 'Prioridade média'
+            : 'Prioridade baixa';
+        meta.textContent = priorityText;
+
+        texts.appendChild(title);
+        texts.appendChild(desc);
+        texts.appendChild(meta);
+
+        main.appendChild(checkbox);
+        main.appendChild(texts);
+
+        const actions = document.createElement('div');
+        actions.className = 'task-actions';
+
+        const dateBadge = document.createElement('span');
+        dateBadge.className = 'badge badge-date';
+        const [y, m, d] = task.date.split('-');
+        dateBadge.textContent = d + '/' + m;
+
+        const priorityBadge = document.createElement('span');
+        priorityBadge.className = 'badge badge-priority';
+        priorityBadge.textContent =
+          task.priority === 'alta'
+            ? 'Alta'
+            : task.priority === 'media'
+            ? 'Média'
+            : 'Baixa';
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'btn btn-danger';
+        deleteBtn.style.fontSize = '.75rem';
+        deleteBtn.textContent = 'Excluir';
+
+        actions.appendChild(dateBadge);
+        actions.appendChild(priorityBadge);
+        actions.appendChild(deleteBtn);
+
+        li.appendChild(main);
+        li.appendChild(actions);
+        taskList.appendChild(li);
+
+        checkbox.addEventListener('change', () => toggleTaskDone(task.id));
+        deleteBtn.addEventListener('click', () => deleteTask(task.id));
+      });
+    }
+
+    // adicionar tarefa
+    taskForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!taskDate.value || !taskTitle.value.trim()) return;
+
+      selectedDate = taskDate.value;
+      const newTask = {
+        id: Date.now().toString(),
+        date: taskDate.value,
+        title: taskTitle.value.trim(),
+        priority: taskPriority.value,
+        desc: taskDesc.value.trim(),
+        done: false,
+      };
+
+      tasks.push(newTask);
+      saveTasks();
+      updateSelectedDayLabel();
+      renderTasks();
+
+      taskTitle.value = '';
+      taskDesc.value = '';
+      taskPriority.value = 'media';
+    });
+
+    // mudar a data selecionada
+    taskDate.addEventListener('change', () => {
+      selectedDate = taskDate.value || null;
+      updateSelectedDayLabel();
+      renderTasks();
+    });
+
+    // marcar como concluída
+    function toggleTaskDone(id) {
+      tasks = tasks.map(t =>
+        t.id === id ? { ...t, done: !t.done } : t
+      );
+      saveTasks();
+      renderTasks();
+    }
+
+    // excluir tarefa
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveTasks();
+      renderTasks();
+    }
+
+    // limpar todas as tarefas do dia selecionado
+    clearDayBtn.addEventListener('click', () => {
+      if (!selectedDate) return;
+      const confirmClear = confirm('Deseja apagar todas as tarefas deste dia?');
+      if (!confirmClear) return;
+      tasks = tasks.filter(t => t.date !== selectedDate);
+      saveTasks();
+      renderTasks();
+    });
+  </script>
+</body>
+</html>

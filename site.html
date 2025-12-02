@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <title>TaskManager - Sistema de Gerenciamento de Tarefas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: #050816;
+      color: #e5e7eb;
+      line-height: 1.5;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(16px);
+      background: rgba(5, 8, 22, 0.9);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 16px;
+      font-size: 0.95rem;
+    }
+
+    .nav-links a:hover {
+      color: #38bdf8;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 10px 20px;
+      border: none;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #0b1120;
+      box-shadow: 0 12px 30px rgba(34, 197, 94, 0.35);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 40px rgba(34, 197, 94, 0.45);
+    }
+
+    .btn-outline {
+      border: 1px solid #38bdf8;
+      color: #e5e7eb;
+      background: transparent;
+    }
+
+    .btn-outline:hover {
+      background: rgba(15, 23, 42, 0.7);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 16px 40px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      font-size: 0.75rem;
+      color: #e5e7eb;
+      margin-bottom: 16px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.1rem, 4vw, 2.8rem);
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: #f9fafb;
+    }
+
+    .hero-title span {
+      background: linear-gradient(135deg, #38bdf8, #22c55e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 0.98rem;
+      color: #9ca3af;
+      max-width: 520px;
+      margin-bottom: 24px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .hero-meta {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    /* Card de preview */
+    .hero-card {
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.25), transparent 70%),
+                  radial-gradient(circle at bottom, rgba(34, 197, 94, 0.18), transparent 70%),
+                  #020617;
+      border-radius: 20px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 20px;
+      box-shadow: 0 25px 60px rgba(15, 23, 42, 0.85);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .status-pill {
+      font-size: 0.7rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.2);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.6);
+    }
+
+    .task-columns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      font-size: 0.75rem;
+    }
+
+    .column {
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 12px;
+      padding: 8px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    .column-title {
+      font-weight: 600;
+      font-size: 0.78rem;
+      margin-bottom: 6px;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tag {
+      font-size: 0.65rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+    }
+
+    .task-card {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 8px;
+      padding: 6px;
+      margin-bottom: 6px;
+      border: 1px solid rgba(55, 65, 81, 0.8);
+    }
+
+    .task-name {
+      font-weight: 500;
+      margin-bottom: 4px;
+      color: #e5e7eb;
+    }
+
+    .task-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: #9ca3af;
+    }
+
+    /* Seções */
+    section {
+      padding: 40px 16px 0;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #f9fafb;
+    }
+
+    .section-subtitle {
+      font-size: 0.95rem;
+      color: #9ca3af;
+      margin-bottom: 20px;
+      max-width: 640px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .feature-card {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      font-size: 0.9rem;
+    }
+
+    .feature-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #e5e7eb;
+    }
+
+    .feature-text {
+      color: #9ca3af;
+      font-size: 0.86rem;
+    }
+
+    /* Tecnologias */
+    .tech-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: #e5e7eb;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    /* Rodapé */
+    footer {
+      margin-top: 40px;
+      padding: 24px 16px 32px;
+      border-top: 1px solid rgba(30, 64, 175, 0.7);
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.15), transparent 60%);
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    footer strong {
+      color: #e5e7eb;
+    }
+
+    @media (max-width: 800px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding-top: 32px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .task-columns {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="logo">TaskManager</div>
+      <nav class="nav-links">
+        <a href="#sobre">Sobre</a>
+        <a href="#funcionalidades">Funcionalidades</a>
+        <a href="#tecnologias">Tecnologias</a>
+        <a href="calendario.html">Calendário de tarefas</a>
+      </nav>
+      <button class="btn btn-outline">Login Demo</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="topo">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-badge">
+            <span>Projeto TCC • ETEC de Hortolândia</span>
+          </div>
+          <h1 class="hero-title">
+            Organize suas tarefas com o <span>TaskManager</span>.
+          </h1>
+          <p class="hero-subtitle">
+            Sistema de gerenciamento de tarefas voltado para estudantes e equipes,
+            permitindo cadastrar, priorizar e acompanhar atividades em um só lugar.
+          </p>
+          <div class="hero-actions">
+         <a href="calendario.html"  button class="btn btn-primary">Começar agora</button> </a>
+            <a href="#funcionalidades" class="btn btn-outline">Ver funcionalidades</a>
+          </div>
+          <p class="hero-meta">
+            Desenvolvido por <strong>Bruno Costa Roberto • Turma 1 DSA</strong>
+          </p>
+        </div>
+
+        <div class="hero-card" aria-label="Preview do quadro de tarefas">
+          <div class="card-header">
+            <div class="card-title">Quadro de tarefas • Semana atual</div>
+            <div class="status-pill">Produtividade em alta</div>
+          </div>
+          <div class="task-columns">
+            <div class="column">
+              <div class="column-title">
+                Pendentes
+                <span class="tag">3</span>
+              </div>
+              <div class="task-card">
+                <div class="task-name">Planejar sprint do TCC</div>
+                <div class="task-meta">
+                  <span>Alta prioridade</span>
+                  <span>Hoje</span>
+                </div>
+              </div>
+              <div class="task-card">
+                <div class="task-name">Revisar introdução</div>
+                <div class="task-meta">
+                  <span>Média</span>
+                  <span>Amanhã</span>
+                </div>
+              </div>
+            </div>
+            <div class="column">
+              <div class="column-title">
+                Em andamento
+                <span class="tag">2</span>
+              </div>
+              <div class="task-card">
+                <div class="task-name">Implementar tela de login</div>
+                <div class="task-meta">
+                  <span>Backend</span>
+                  <span>40%</span>
+                </div>
+              </div>
+              <div class="task-card">
+                <div class="task-name">Criar protótipo Figma</div>
+                <div class="task-meta">
+                  <span>Frontend</span>
+                  <span>60%</span>
+                </div>
+              </div>
+            </div>
+            <div class="column">
+              <div class="column-title">
+                Concluídas
+                <span class="tag">5</span>
+              </div>
+              <div class="task-card">
+                <div class="task-name">Modelar banco de dados</div>
+                <div class="task-meta">
+                  <span>Banco de dados</span>
+                  <span>100%</span>
+                </div>
+              </div>
+              <div class="task-card">
+                <div class="task-name">Definir requisitos</div>
+                <div class="task-meta">
+                  <span>Análise</span>
+                  <span>OK</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOBRE -->
+    <section id="sobre">
+      <div class="container">
+        <h2 class="section-title">Sobre o sistema</h2>
+        <p class="section-subtitle">
+          O TaskManager é um sistema de gerenciamento de tarefas criado para apoiar a organização
+          de atividades escolares, pessoais e de projetos em grupo. Permite registrar tarefas,
+          definir prazos, acompanhar o status e visualizar prioridades de forma simples.
+        </p>
+        <div class="grid-3">
+          <div class="feature-card">
+            <div class="feature-title">Foco em estudantes</div>
+            <p class="feature-text">
+              Ideal para acompanhar trabalhos, provas, atividades e etapas do TCC,
+              mantendo tudo visível em um painel único.
+            </p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-title">Organização em colunas</div>
+            <p class="feature-text">
+              As tarefas são separadas em colunas como pendentes, em andamento e concluídas,
+              facilitando o entendimento do fluxo de trabalho.
+            </p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-title">Visão rápida da semana</div>
+            <p class="feature-text">
+              O usuário consegue identificar quais tarefas precisam de atenção imediata
+              e quais já foram finalizadas, evitando esquecimentos.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FUNCIONALIDADES -->
+    <section id="funcionalidades">
+      <div class="container">
+        <h2 class="section-title">Funcionalidades principais</h2>
+        <p class="section-subtitle">
+          As funcionalidades foram pensadas para serem simples de usar e, ao mesmo tempo, úteis
+          no dia a dia de quem precisa organizar diversas atividades.
+        </p>
+        <div class="grid-3">
+          <div class="feature-card">
+            <div class="feature-title">Cadastro de tarefas</div>
+            <p class="feature-text">
+              Permite criar tarefas com título, descrição, prazo, prioridade
+              e responsável, deixando o registro completo e organizado.
+            </p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-title">Controle de status</div>
+            <p class="feature-text">
+              Cada tarefa pode ser marcada como pendente, em andamento ou concluída,
+              ajudando a acompanhar a evolução do trabalho.
+            </p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-title">Filtros e categorias</div>
+            <p class="feature-text">
+              Possibilidade de filtrar tarefas por prioridade, tipo ou projeto,
+              facilitando a visualização do que é mais urgente.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TECNOLOGIAS -->
+    <section id="tecnologias">
+      <div class="container">
+        <h2 class="section-title">Tecnologias utilizadas</h2>
+        <p class="section-subtitle">
+          O TaskManager pode ser desenvolvido com tecnologias amplamente utilizadas no mercado,
+          permitindo evolução futura do projeto e integração com outros sistemas. [web:6][web:10]
+        </p>
+        <div class="feature-card">
+          <div class="feature-title">Stack sugerida</div>
+          <p class="feature-text">
+            Abaixo estão exemplos de tecnologias que podem compor a solução, separadas por camada
+            de desenvolvimento.
+          </p>
+          <div class="tech-list">
+            <span class="chip">HTML5</span>
+            <span class="chip">CSS3</span>
+            <span class="chip">JavaScript</span>
+            <span class="chip">Node.js ou Java</span>
+            <span class="chip">Banco de Dados Relacional (MySQL / PostgreSQL)</span>
+            <span class="chip">REST API</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>
+        <strong>TaskManager</strong> • Sistema de Gerenciamento de Tarefas •
+        Projeto TCC – ETEC de Hortolândia – Bruno Costa Roberto, 1 DSA.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
